@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 사진 갤러리</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* 상단 헤더 */
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 20px 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+    }
+
+    /* 카테고리 필터 버튼 */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 1200px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+    }
+
+    .filter-btn {
+      background: var(--card-bg);
+      color: var(--text-sub);
+      border: 1px solid var(--card-border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    /* 핀터레스트형(Masonry) 카드 레이아웃 */
+    .gallery-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      column-count: 3;
+      column-gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-container {
+        column-count: 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .gallery-container {
+        column-count: 1;
+      }
+    }
+
+    /* 개별 사진 카드 */
+    .photo-card {
+      break-inside: avoid;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .photo-card img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      background: #0b1120;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+    }
+
+    .card-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .card-date {
+      color: var(--text-sub);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    /* 클릭 시 크게 보기(라이트박스 모달) */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.9);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      background: #020617;
+      display: block;
+    }
+
+    .lightbox-info {
+      padding: 20px 24px 24px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      border: 1px solid var(--card-border);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>나의 사진 작업실</h1>
+    <p>직접 찍고 만든 사진들을 기록하고 전시하는 공간입니다.</p>
+  </header>
+
+  <!-- 카테고리 버튼 영역 (자동 생성) -->
+  <div class="filter-bar" id="filterBar"></div>
+
+  <!-- 사진 카드들이 들어가는 영역 -->
+  <main class="gallery-container" id="gallery"></main>
+
+  <!-- 사진 클릭 시 크게 보는 창 -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <button class="close-btn" onclick="closeLightbox()">✕</button>
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-info">
+        <div class="card-meta">
+          <span class="card-tag" id="lbTag"></span>
+          <span class="card-date" id="lbDate"></span>
+        </div>
+        <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 4px;"></h2>
+        <p class="card-desc" id="lbDesc" style="margin-top: 8px; font-size: 0.98rem;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // ★ 여기만 수정해서 내 사진을 추가·관리하세요!
+    // =========================================================
+    const PHOTOS = [
+      {
+        file: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800",
+        title: "고요한 호수의 아침",
+        desc: "새벽 안개가 걷히기 직전, 잔잔한 물결에 비친 산의 모습을 담았습니다.",
+        tag: "풍경",
+        date: "2026.12.01"
+      },
+      {
+        file: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
+        title: "밤거리의 네온사인",
+        desc: "비 온 뒤 젖은 아스팔트 위에 반사되는 도시의 불빛을 강조해 보정했습니다.",
+        tag: "야경",
+        date: "2026.12.05"
+      },
+      {
+        file: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800",
+        title: "별빛 아래의 캠프",
+        desc: "장노출 촬영으로 밤하늘의 은하수와 텐트의 따뜻한 불빛을 함께 살렸습니다.",
+        tag: "풍경",
+        date: "2026.12.10"
+      }
+    ];
+    // =========================================================
+
+    let currentTag = "전체";
+
+    function renderFilters() {
+      const filterBar = document.getElementById("filterBar");
+      const tags = ["전체", ...new Set(PHOTOS.map(p => p.tag))];
+
+      filterBar.innerHTML = tags.map(tag => `
+        <button class="filter-btn ${tag === currentTag ? "active" : ""}" onclick="setFilter('${tag}')">
+          ${tag}
+        </button>
+      `).join("");
+    }
+
+    function setFilter(tag) {
+      currentTag = tag;
+      renderFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const gallery = document.getElementById("gallery");
+      const filtered = currentTag === "전체"
+        ? PHOTOS
+        : PHOTOS.filter(p => p.tag === currentTag);
+
+      gallery.innerHTML = filtered.map((photo, index) => `
+        <article class="photo-card" onclick="openLightbox(${PHOTOS.indexOf(photo)})">
+          <img src="${photo.file}" alt="${photo.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-tag">${photo.tag}</span>
+              <span class="card-date">${photo.date}</span>
+            </div>
+            <h2 class="card-title">${photo.title}</h2>
+            <p class="card-desc">${photo.desc}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openLightbox(idx) {
+      const photo = PHOTOS[idx];
+      if (!photo) return;
+      document.getElementById("lbImg").src = photo.file;
+      document.getElementById("lbTag").textContent = photo.tag;
+      document.getElementById("lbDate").textContent = photo.date;
+      document.getElementById("lbTitle").textContent = photo.title;
+      document.getElementById("lbDesc").textContent = photo.desc;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    // ESC 키로 확대 창 닫기
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
+
+    renderFilters();
+    renderGallery();
+  </script>
+</body>
+</html>
