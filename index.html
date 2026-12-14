@@ -136,7 +136,7 @@
       font-size: 0.96rem;
     }
 
-    /* 1차 대분류 (홈/전체 > 사진 > GIF > 만화) */
+    /* 1차 대분류 (홈 > 사진 / GIF / 만화) */
     .type-bar {
       display: flex;
       justify-content: center;
@@ -342,6 +342,20 @@
       backdrop-filter: blur(4px);
     }
 
+    .multi-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+
     .card-body {
       padding: 16px 18px 18px;
     }
@@ -396,7 +410,7 @@
       white-space: pre-line;
     }
 
-    /* 클릭 시 크게 보기(라이트박스 모달) */
+    /* 클릭 시 크게 보기(라이트박스 모달 - 단일 + 여러 장 만화 겸용) */
     .lightbox {
       display: none;
       position: fixed;
@@ -405,7 +419,7 @@
       z-index: 1000;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 18px;
     }
 
     .lightbox.open {
@@ -423,7 +437,38 @@
       position: relative;
     }
 
-    .lightbox-content img {
+    .viewer-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 54px 12px 16px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .nav-pill-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #lbMediaContainer img {
       width: 100%;
       max-height: 66vh;
       object-fit: contain;
@@ -431,9 +476,18 @@
       display: block;
     }
 
-    /* 만화 타입일 때는 세로 스크롤로 크게 읽을 수 있도록 높이 제한 해제 */
-    .lightbox-content.comic-mode img {
-      max-height: none;
+    /* 만화 세로 이어보기 모드 */
+    .comic-stack {
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+    }
+
+    .comic-stack img {
+      width: 100%;
+      max-height: none !important;
+      object-fit: cover;
+      display: block;
     }
 
     .lightbox-info {
@@ -469,9 +523,9 @@
 
     .close-btn {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      background: rgba(15, 23, 42, 0.85);
+      top: 10px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
       border: 1px solid var(--card-border);
       width: 36px;
@@ -479,7 +533,7 @@
       border-radius: 50%;
       font-size: 1.2rem;
       cursor: pointer;
-      z-index: 10;
+      z-index: 15;
     }
 
     .close-btn:hover {
@@ -536,58 +590,7 @@
       color: #0f172a;
       border-color: var(--accent);
     }
-      /* 여러 장 묶음 배지 & 만화 뷰어 컨트롤 */
-    .multi-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #7dd3fc;
-      padding: 2px 9px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .comic-stack {
-      display: flex;
-      flex-direction: column;
-      background: #020617;
-    }
-
-    .comic-stack img {
-      width: 100%;
-      max-height: none !important;
-      display: block;
-    }
-
-    .viewer-nav {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-      padding: 10px;
-      background: #0b1120;
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .nav-pill-btn {
-      background: var(--card-bg);
-      color: var(--text-main);
-      border: 1px solid var(--card-border);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-pill-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
- </style>
+  </style>
 </head>
 <body>
 
@@ -646,15 +649,14 @@
   <main class="gallery-container" id="gallery"></main>
   <div class="empty-msg" id="emptyMsg" style="display: none;">조건에 맞는 작품이 없습니다.</div>
 
-  <!-- 작품 클릭 시 크게 보는 창 -->
   <!-- 작품 클릭 시 크게 보는 창 (단일 이미지 + 여러 장 만화 겸용) -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <div class="lightbox-content" id="lightboxContent" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeLightbox()">✕</button>
 
-      <!-- 여러 장일 때 상단 보기 모드 전환 & 페이지 바 -->
+      <!-- 여러 장 묶음일 때만 표시되는 상단 뷰어 컨트롤 -->
       <div class="viewer-nav" id="viewerNav" style="display: none;">
-        <button class="nav-pill-btn" id="modeToggleBtn" onclick="toggleViewerMode()">📖 페이지 넘기기로 보기</button>
+        <button class="nav-pill-btn" id="modeToggleBtn" onclick="toggleViewerMode()">🃏 1장씩 넘겨보기</button>
         <div id="pageControls" style="display: none; align-items: center; gap: 10px;">
           <button class="nav-pill-btn" onclick="changePage(-1)">◀ 이전</button>
           <span id="pageIndicator" style="font-size: 0.86rem; font-weight: 800;">1 / 1</span>
@@ -672,18 +674,6 @@
             <span class="card-tag" id="lbTag"></span>
             <span class="ai-tag">🤖 AI 창작</span>
           </div>
-          <span class="card-date" id="lbDate"></span>
-        </div>
-        <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 6px;"></h2>
-        <p class="card-desc" id="lbDesc" style="margin-top: 8px; font-size: 0.98rem;"></p>
-
-        <div class="lightbox-actions">
-          <a id="lbDownload" class="download-btn" href="" download>📥 현재 이미지 저장</a>
-        </div>
-      </div>
-    </div>
-  </div>
-  
           <span class="card-date" id="lbDate"></span>
         </div>
         <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 6px;"></h2>
@@ -708,7 +698,9 @@
   <script>
     // =========================================================
     // ★ 여기만 수정해서 내 작품(사진 / GIF / 만화)을 추가·관리하세요!
-    // type: "사진", "GIF", "만화" 중 하나를 적으시면 자동으로 메뉴가 나뉩니다.
+    // - 1장짜리 작품: file: "파일명.png"
+    // - 여러 장 묶음(만화/시리즈): files: ["1컷.png", "2컷.png", "3컷.png"]
+    // - type: "사진", "GIF", "만화" 중 선택
     // =========================================================
     const PHOTOS = [
       {
@@ -806,7 +798,7 @@
         desc: "함박눈이 소복이 쌓인 겨울 산속 노천탕, 머리에 하얀 수건을 나란히 얹고 귤 바구니를 띄운 채 나른한 온천욕을 즐기는 호랑이·사자·눈표범의 포근한 휴식 시간입니다.",
         tag: "일러스트",
         date: "2026.12.14"
-      },
+    },
       {
         file: "1797239245264.png",
         title: "오로라가 춤추는 빙하 협곡의 항해",
@@ -821,20 +813,20 @@
         tag: "야경",
         date: "2026.12.14"
       },
-      // 나중에 GIF나 만화를 올리실 때는 아래처럼 type만 바꿔서 추가하시면 됩니다!
-      // {
+      // ★ 나중에 GIF나 여러 장짜리 만화를 추가할 때는 바로 위 } 뒤에 쉼표(,)를 붙이고 아래처럼 적어주세요!
+      // ,{
       //   type: "GIF",
       //   file: "움직이는고양이.gif",
       //   title: "빗속을 달리는 치타",
       //   desc: "AI로 제작한 루프 애니메이션 GIF입니다.",
       //   tag: "동물",
       //   date: "2026.12.15"
-      // },
-      // {
+      // }
+      // ,{
       //   type: "만화",
-      //   file: "고양이4컷만화.png",
-      //   title: "야수 건설반의 점심시간 (4컷 만화)",
-      //   desc: "사자 소장과 아기 고양이의 유쾌한 점심 에피소드.",
+      //   files: ["comic1_1.png", "comic1_2.png", "comic1_3.png", "comic1_4.png"],
+      //   title: "1화. 야수 건설반의 점심시간",
+      //   desc: "사자 소장과 아기 고양이의 유쾌한 4컷 만화.",
       //   tag: "일상툰",
       //   date: "2026.12.15"
       // }
@@ -844,6 +836,9 @@
     let currentType = "홈";
     let currentTag = "전체";
     let searchQuery = "";
+    let activePhoto = null;
+    let currentPageIdx = 0;
+    let isScrollComicMode = true;
 
     const TYPE_LABELS = {
       "홈": "🏠 홈 (전체)",
@@ -931,11 +926,18 @@
       gallery.innerHTML = filtered.map((photo) => {
         const itemType = photo.type || "사진";
         const typeIcon = itemType === "GIF" ? "🎞️ GIF" : (itemType === "만화" ? "📖 만화" : "🖼️ 사진");
+        const fileList = photo.files || [photo.file];
+        const coverFile = fileList[0];
+        const countBadge = fileList.length > 1
+          ? `<span class="multi-badge">📚 ${fileList.length}장</span>`
+          : "";
+
         return `
           <article class="photo-card" onclick="openLightbox(${PHOTOS.indexOf(photo)})">
             <div class="media-wrap">
               <span class="type-badge">${typeIcon}</span>
-              <img src="${photo.file}" alt="${photo.title}" loading="lazy" />
+              ${countBadge}
+              <img src="${coverFile}" alt="${photo.title}" loading="lazy" />
             </div>
             <div class="card-body">
               <div class="card-meta">
@@ -956,28 +958,71 @@
     function openLightbox(idx) {
       const photo = PHOTOS[idx];
       if (!photo) return;
+      activePhoto = photo;
+      currentPageIdx = 0;
+
       const itemType = photo.type || "사진";
-      const contentBox = document.getElementById("lightboxContent");
+      const fileList = photo.files || [photo.file];
 
-      if (itemType === "만화") {
-        contentBox.classList.add("comic-mode");
-      } else {
-        contentBox.classList.remove("comic-mode");
-      }
+      // 만화는 기본 세로 이어보기, 사진/GIF 묶음은 기본 1장씩 넘겨보기
+      isScrollComicMode = (itemType === "만화");
 
-      document.getElementById("lbImg").src = photo.file;
+      const viewerNav = document.getElementById("viewerNav");
+      viewerNav.style.display = fileList.length > 1 ? "flex" : "none";
+
       document.getElementById("lbType").textContent = itemType;
       document.getElementById("lbTag").textContent = photo.tag;
       document.getElementById("lbDate").textContent = photo.date;
       document.getElementById("lbTitle").textContent = photo.title;
       document.getElementById("lbDesc").textContent = photo.desc;
 
-      const ext = photo.file.split(".").pop() || "png";
-      const dlBtn = document.getElementById("lbDownload");
-      dlBtn.href = photo.file;
-      dlBtn.setAttribute("download", `${photo.title}.${ext}`);
-
+      renderLightboxMedia();
+      document.getElementById("lightboxContent").scrollTop = 0;
       document.getElementById("lightbox").classList.add("open");
+    }
+
+    function renderLightboxMedia() {
+      if (!activePhoto) return;
+      const fileList = activePhoto.files || [activePhoto.file];
+      const container = document.getElementById("lbMediaContainer");
+      const modeBtn = document.getElementById("modeToggleBtn");
+      const pageCtrl = document.getElementById("pageControls");
+
+      if (fileList.length > 1 && isScrollComicMode) {
+        modeBtn.textContent = "🃏 1장씩 넘겨보기";
+        pageCtrl.style.display = "none";
+        container.innerHTML = `<div class="comic-stack">${fileList.map(f => `<img src="${f}" alt="${activePhoto.title}" />`).join("")}</div>`;
+        updateDownloadLink(fileList[0], 1);
+      } else {
+        modeBtn.textContent = "📜 세로로 이어보기";
+        pageCtrl.style.display = fileList.length > 1 ? "flex" : "none";
+        document.getElementById("pageIndicator").textContent = `${currentPageIdx + 1} / ${fileList.length}`;
+        const curFile = fileList[currentPageIdx];
+        container.innerHTML = `<img src="${curFile}" alt="${activePhoto.title}" />`;
+        updateDownloadLink(curFile, currentPageIdx + 1);
+      }
+    }
+
+    function updateDownloadLink(filePath, pageNum) {
+      const ext = filePath.split(".").pop() || "png";
+      const fileList = activePhoto.files || [activePhoto.file];
+      const suffix = fileList.length > 1 ? `_${pageNum}컷` : "";
+      const dlBtn = document.getElementById("lbDownload");
+      dlBtn.href = filePath;
+      dlBtn.setAttribute("download", `${activePhoto.title}${suffix}.${ext}`);
+      dlBtn.textContent = fileList.length > 1 ? `📥 현재 이미지 저장 (${pageNum}컷)` : "📥 원본 저장";
+    }
+
+    function toggleViewerMode() {
+      isScrollComicMode = !isScrollComicMode;
+      renderLightboxMedia();
+    }
+
+    function changePage(delta) {
+      if (!activePhoto) return;
+      const fileList = activePhoto.files || [activePhoto.file];
+      currentPageIdx = (currentPageIdx + delta + fileList.length) % fileList.length;
+      renderLightboxMedia();
     }
 
     function openRandomPhoto() {
@@ -988,6 +1033,7 @@
 
     function closeLightbox() {
       document.getElementById("lightbox").classList.remove("open");
+      activePhoto = null;
     }
 
     function openSupport() {
@@ -1015,6 +1061,12 @@
       if (e.key === "Escape") {
         closeLightbox();
         closeSupport();
+      } else if (activePhoto && !isScrollComicMode) {
+        const fileList = activePhoto.files || [activePhoto.file];
+        if (fileList.length > 1) {
+          if (e.key === "ArrowLeft") changePage(-1);
+          if (e.key === "ArrowRight") changePage(1);
+        }
       }
     });
 
