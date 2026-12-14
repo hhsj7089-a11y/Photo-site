@@ -536,7 +536,58 @@
       color: #0f172a;
       border-color: var(--accent);
     }
-  </style>
+      /* 여러 장 묶음 배지 & 만화 뷰어 컨트롤 */
+    .multi-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .comic-stack {
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+    }
+
+    .comic-stack img {
+      width: 100%;
+      max-height: none !important;
+      display: block;
+    }
+
+    .viewer-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .nav-pill-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+ </style>
 </head>
 <body>
 
@@ -596,10 +647,24 @@
   <div class="empty-msg" id="emptyMsg" style="display: none;">조건에 맞는 작품이 없습니다.</div>
 
   <!-- 작품 클릭 시 크게 보는 창 -->
+  <!-- 작품 클릭 시 크게 보는 창 (단일 이미지 + 여러 장 만화 겸용) -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <div class="lightbox-content" id="lightboxContent" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeLightbox()">✕</button>
-      <img id="lbImg" src="" alt="" />
+
+      <!-- 여러 장일 때 상단 보기 모드 전환 & 페이지 바 -->
+      <div class="viewer-nav" id="viewerNav" style="display: none;">
+        <button class="nav-pill-btn" id="modeToggleBtn" onclick="toggleViewerMode()">📖 페이지 넘기기로 보기</button>
+        <div id="pageControls" style="display: none; align-items: center; gap: 10px;">
+          <button class="nav-pill-btn" onclick="changePage(-1)">◀ 이전</button>
+          <span id="pageIndicator" style="font-size: 0.86rem; font-weight: 800;">1 / 1</span>
+          <button class="nav-pill-btn" onclick="changePage(1)">다음 ▶</button>
+        </div>
+      </div>
+
+      <!-- 이미지 출력 영역 -->
+      <div id="lbMediaContainer"></div>
+
       <div class="lightbox-info">
         <div class="card-meta">
           <div class="tag-group">
@@ -607,6 +672,18 @@
             <span class="card-tag" id="lbTag"></span>
             <span class="ai-tag">🤖 AI 창작</span>
           </div>
+          <span class="card-date" id="lbDate"></span>
+        </div>
+        <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 6px;"></h2>
+        <p class="card-desc" id="lbDesc" style="margin-top: 8px; font-size: 0.98rem;"></p>
+
+        <div class="lightbox-actions">
+          <a id="lbDownload" class="download-btn" href="" download>📥 현재 이미지 저장</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
           <span class="card-date" id="lbDate"></span>
         </div>
         <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 6px;"></h2>
