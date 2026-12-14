@@ -20,12 +20,16 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
       line-height: 1.6;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
     }
 
     /* 상단 후원 바 & 후원 안내 모달 */
@@ -97,28 +101,6 @@
       margin-bottom: 16px;
     }
 
-    .account-card {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 0.92rem;
-      color: var(--text-main);
-    }
-
-    .copy-btn {
-      width: 100%;
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
     /* 상단 헤더 */
     header {
       max-width: 1200px;
@@ -146,7 +128,7 @@
       flex-wrap: wrap;
       gap: 8px;
       max-width: 1200px;
-      margin: 0 auto 32px;
+      margin: 0 auto 18px;
       padding: 0 20px;
     }
 
@@ -173,6 +155,73 @@
       border-color: var(--accent);
     }
 
+    /* 검색창 & 랜덤 보기 툴바 */
+    .toolbar {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 36px 10px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-sub);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      display: none;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .random-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .random-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
     /* 핀터레스트형(Masonry) 카드 레이아웃 */
     .gallery-container {
       max-width: 1200px;
@@ -192,6 +241,13 @@
       .gallery-container {
         column-count: 1;
       }
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 48px 20px;
+      font-size: 0.96rem;
     }
 
     /* 개별 사진 카드 */
@@ -265,7 +321,7 @@
       z-index: 1000;
       justify-content: center;
       align-items: center;
-      padding: 24px;
+      padding: 20px;
     }
 
     .lightbox.open {
@@ -278,14 +334,14 @@
       border-radius: 16px;
       max-width: 920px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       position: relative;
     }
 
     .lightbox-content img {
       width: 100%;
-      max-height: 68vh;
+      max-height: 64vh;
       object-fit: contain;
       background: #020617;
       display: block;
@@ -295,11 +351,38 @@
       padding: 20px 24px 24px;
     }
 
+    .lightbox-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .download-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
     .close-btn {
       position: absolute;
       top: 14px;
       right: 14px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       color: #fff;
       border: 1px solid var(--card-border);
       width: 36px;
@@ -307,11 +390,46 @@
       border-radius: 50%;
       font-size: 1.2rem;
       cursor: pointer;
+      z-index: 10;
     }
 
     .close-btn:hover {
       background: var(--accent);
       color: #0f172a;
+    }
+
+    /* 우측 하단 맨 위로 가기 버튼 */
+    .scroll-top-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      z-index: 900;
+    }
+
+    .scroll-top-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .scroll-top-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
     }
   </style>
 </head>
@@ -324,7 +442,6 @@
   </div>
 
   <!-- 후원 안내 팝업창 -->
-    <!-- 후원 안내 팝업창 -->
   <div class="support-modal" id="supportModal" onclick="closeSupport()">
     <div class="support-box" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeSupport()">✕</button>
@@ -341,20 +458,36 @@
       </div>
     </div>
   </div>
- 
+
   <header>
     <h1>나의 사진 작업실</h1>
     <p>직접 찍고 만든 사진들을 기록하고 전시하는 공간입니다.</p>
   </header>
 
-  <!-- 카테고리 버튼 영역 (자동 생성) -->
+  <!-- 카테고리 버튼 영역 -->
   <div class="filter-bar" id="filterBar"></div>
+
+  <!-- 검색창 & 랜덤 보기 영역 -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="제목이나 설명으로 작품 검색..."
+        oninput="handleSearch(this.value)"
+      />
+      <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()" title="검색어 지우기">✕</button>
+    </div>
+    <button class="random-btn" onclick="openRandomPhoto()">🎲 랜덤 보기</button>
+  </div>
 
   <!-- 사진 카드들이 들어가는 영역 -->
   <main class="gallery-container" id="gallery"></main>
+  <div class="empty-msg" id="emptyMsg" style="display: none;">검색 조건에 맞는 작품이 없습니다.</div>
 
   <!-- 사진 클릭 시 크게 보는 창 -->
-  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <div class="lightbox-content" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeLightbox()">✕</button>
       <img id="lbImg" src="" alt="" />
@@ -365,15 +498,29 @@
         </div>
         <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 4px;"></h2>
         <p class="card-desc" id="lbDesc" style="margin-top: 8px; font-size: 0.98rem;"></p>
+
+        <div class="lightbox-actions">
+          <a id="lbDownload" class="download-btn" href="" download>📥 원본 저장</a>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- 우측 하단 맨 위로 가기 버튼 -->
+  <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" title="맨 위로">↑</button>
 
   <script>
     // =========================================================
     // ★ 여기만 수정해서 내 사진을 추가·관리하세요!
     // =========================================================
     const PHOTOS = [
+      {
+        file: "1791721256521.png",
+        title: "메시 호날두 대전",
+        desc: "메호 결전의 풍경",
+        tag: "풍경",
+        date: "2026.12.01"
+      },
       {
         file: "1797078656311.png",
         title: "도로 위의 질주",
@@ -394,8 +541,8 @@
         desc: "사자 현장소장의 지휘 아래 호랑이·표범·치타가 구슬땀을 흘리는 가운데, 나무 상자 위에서 커피 한 잔의 여유를 즐기는 아기 고양이의 반전이 돋보이는 현장입니다.",
         tag: "일러스트",
         date: "2026.12.12"
-      } ,
-{
+      }
+      {
 file: "1797085730006.png",
 title: "퇴근길 네온 포장마차의 야수들",
 desc: "비 내리는 서울 밤거리, 정장 차림의 호랑이·사자·치타가 주황빛 포장마차에 둘러앉아 뜨거운 어묵과 꼬치, 소주 한 잔으로 하루의 피로를 푸는 유쾌한 밤입니다.",
@@ -451,11 +598,11 @@ date: "2026.12.12"
         tag: "일러스트",
         date: "2026.12.14"
       },
-
     ];
     // =========================================================
 
     let currentTag = "전체";
+    let searchQuery = "";
 
     function renderFilters() {
       const filterBar = document.getElementById("filterBar");
@@ -474,12 +621,39 @@ date: "2026.12.12"
       renderGallery();
     }
 
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").style.display = searchQuery ? "block" : "none";
+      renderGallery();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      handleSearch("");
+      input.focus();
+    }
+
     function renderGallery() {
       const gallery = document.getElementById("gallery");
-      const filtered = currentTag === "전체"
-        ? PHOTOS
-        : PHOTOS.filter(p => p.tag === currentTag);
+      const emptyMsg = document.getElementById("emptyMsg");
 
+      const filtered = PHOTOS.filter(p => {
+        const matchTag = currentTag === "전체" || p.tag === currentTag;
+        const matchQuery = !searchQuery ||
+          p.title.toLowerCase().includes(searchQuery) ||
+          p.desc.toLowerCase().includes(searchQuery) ||
+          p.tag.toLowerCase().includes(searchQuery);
+        return matchTag && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        gallery.innerHTML = "";
+        emptyMsg.style.display = "block";
+        return;
+      }
+
+      emptyMsg.style.display = "none";
       gallery.innerHTML = filtered.map((photo) => `
         <article class="photo-card" onclick="openLightbox(${PHOTOS.indexOf(photo)})">
           <img src="${photo.file}" alt="${photo.title}" loading="lazy" />
@@ -503,7 +677,18 @@ date: "2026.12.12"
       document.getElementById("lbDate").textContent = photo.date;
       document.getElementById("lbTitle").textContent = photo.title;
       document.getElementById("lbDesc").textContent = photo.desc;
+
+      const dlBtn = document.getElementById("lbDownload");
+      dlBtn.href = photo.file;
+      dlBtn.setAttribute("download", `${photo.title}.png`);
+
       document.getElementById("lightbox").classList.add("open");
+    }
+
+    function openRandomPhoto() {
+      if (!PHOTOS.length) return;
+      const randomIdx = Math.floor(Math.random() * PHOTOS.length);
+      openLightbox(randomIdx);
     }
 
     function closeLightbox() {
@@ -518,16 +703,19 @@ date: "2026.12.12"
       document.getElementById("supportModal").classList.remove("open");
     }
 
-    function copyAccount() {
-      const text = document.getElementById("accountText").textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "✅ 복사 완료! 감사합니다";
-        setTimeout(() => {
-          btn.textContent = "📋 계좌번호 복사하기";
-        }, 2000);
-      });
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    // 스크롤 시 맨 위로 가기 버튼 표시/숨김
+    window.addEventListener("scroll", () => {
+      const btn = document.getElementById("scrollTopBtn");
+      if (window.scrollY > 260) {
+        btn.classList.add("visible");
+      } else {
+        btn.classList.remove("visible");
+      }
+    });
 
     // ESC 키로 모달 닫기
     document.addEventListener("keydown", (e) => {
