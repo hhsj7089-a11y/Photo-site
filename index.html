@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>나의 사진 갤러리</title>
+  <title>나의 AI 창작 작업실</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -12,6 +12,7 @@
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --accent: #38bdf8;
+      --ai-badge: #a78bfa;
     }
 
     * {
@@ -29,10 +30,10 @@
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
       line-height: 1.6;
-      padding-bottom: 80px;
+      padding-bottom: 40px;
     }
 
-    /* 상단 후원 바 & 후원 안내 모달 */
+    /* 상단 후원 바 */
     .support-bar {
       background: linear-gradient(90deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
       border-bottom: 1px solid var(--card-border);
@@ -101,12 +102,26 @@
       margin-bottom: 16px;
     }
 
-    /* 상단 헤더 */
+    /* 상단 헤더 & AI 창작 배지 */
     header {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 40px 20px 24px;
+      padding: 38px 20px 22px;
       text-align: center;
+    }
+
+    .ai-origin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
 
     header h1 {
@@ -118,27 +133,60 @@
 
     header p {
       color: var(--text-sub);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
-    /* 카테고리 필터 버튼 */
-    .filter-bar {
+    /* 1차 대분류 (홈/전체 > 사진 > GIF > 만화) */
+    .type-bar {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
+      max-width: 1200px;
+      margin: 0 auto 12px;
+      padding: 0 20px;
+    }
+
+    .type-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .type-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .type-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    /* 2차 세부 카테고리 필터 버튼 */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
       max-width: 1200px;
       margin: 0 auto 18px;
       padding: 0 20px;
     }
 
     .filter-btn {
-      background: var(--card-bg);
+      background: rgba(30, 41, 59, 0.6);
       color: var(--text-sub);
       border: 1px solid var(--card-border);
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -150,15 +198,15 @@
     }
 
     .filter-btn.active {
-      background: var(--accent);
-      color: #0f172a;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
       border-color: var(--accent);
     }
 
     /* 검색창 & 랜덤 보기 툴바 */
     .toolbar {
       max-width: 680px;
-      margin: 0 auto 30px;
+      margin: 0 auto 28px;
       padding: 0 20px;
       display: flex;
       gap: 10px;
@@ -250,7 +298,7 @@
       font-size: 0.96rem;
     }
 
-    /* 개별 사진 카드 */
+    /* 개별 작품 카드 */
     .photo-card {
       break-inside: avoid;
       background: var(--card-bg);
@@ -259,6 +307,7 @@
       overflow: hidden;
       margin-bottom: 20px;
       cursor: pointer;
+      position: relative;
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
@@ -268,11 +317,29 @@
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
     }
 
+    .media-wrap {
+      position: relative;
+    }
+
     .photo-card img {
       width: 100%;
       display: block;
       object-fit: cover;
       background: #0b1120;
+    }
+
+    .type-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
     }
 
     .card-body {
@@ -284,19 +351,36 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      gap: 6px;
+    }
+
+    .tag-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .card-tag {
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent);
-      padding: 2px 9px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .ai-tag {
+      background: rgba(167, 139, 250, 0.15);
+      color: #c4b5fd;
+      padding: 2px 7px;
       border-radius: 6px;
       font-weight: 700;
     }
 
     .card-date {
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .card-title {
@@ -341,10 +425,15 @@
 
     .lightbox-content img {
       width: 100%;
-      max-height: 64vh;
+      max-height: 66vh;
       object-fit: contain;
       background: #020617;
       display: block;
+    }
+
+    /* 만화 타입일 때는 세로 스크롤로 크게 읽을 수 있도록 높이 제한 해제 */
+    .lightbox-content.comic-mode img {
+      max-height: none;
     }
 
     .lightbox-info {
@@ -398,6 +487,22 @@
       color: #0f172a;
     }
 
+    /* 최하단 AI 창작 안내 푸터 */
+    footer {
+      max-width: 1200px;
+      margin: 48px auto 0;
+      padding: 24px 20px 10px;
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      line-height: 1.7;
+    }
+
+    footer strong {
+      color: #ddd6fe;
+    }
+
     /* 우측 하단 맨 위로 가기 버튼 */
     .scroll-top-btn {
       position: fixed;
@@ -446,7 +551,7 @@
     <div class="support-box" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeSupport()">✕</button>
       <h3>☕ 창작자 후원하기</h3>
-      <p>보내주신 응원은 새로운 AI 일러스트와 갤러리 운영에 큰 힘이 됩니다.</p>
+      <p>보내주신 응원은 새로운 AI 창작물과 갤러리 운영에 큰 힘이 됩니다.</p>
 
       <a href="https://qr.kakaopay.com/FC6k4IKs9" target="_blank" rel="noopener noreferrer"
          style="display: block; width: 100%; background: #fee500; color: #191919; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 0.96rem; text-decoration: none; margin-bottom: 10px;">
@@ -460,11 +565,15 @@
   </div>
 
   <header>
+    <div class="ai-origin-pill">✨ 100% AI Generated Creative Studio</div>
     <h1>나의 사진 작업실</h1>
-    <p>직접 찍고 만든 사진들을 기록하고 전시하는 공간입니다.</p>
+    <p>직접 기획하고 AI로 창작한 사진·GIF·만화를 기록하고 전시하는 공간입니다.</p>
   </header>
 
-  <!-- 카테고리 버튼 영역 -->
+  <!-- 1차 대분류 (홈 > 사진 / GIF / 만화) -->
+  <div class="type-bar" id="typeBar"></div>
+
+  <!-- 2차 세부 카테고리 버튼 영역 -->
   <div class="filter-bar" id="filterBar"></div>
 
   <!-- 검색창 & 랜덤 보기 영역 -->
@@ -482,21 +591,25 @@
     <button class="random-btn" onclick="openRandomPhoto()">🎲 랜덤 보기</button>
   </div>
 
-  <!-- 사진 카드들이 들어가는 영역 -->
+  <!-- 작품 카드들이 들어가는 영역 -->
   <main class="gallery-container" id="gallery"></main>
-  <div class="empty-msg" id="emptyMsg" style="display: none;">검색 조건에 맞는 작품이 없습니다.</div>
+  <div class="empty-msg" id="emptyMsg" style="display: none;">조건에 맞는 작품이 없습니다.</div>
 
-  <!-- 사진 클릭 시 크게 보는 창 -->
+  <!-- 작품 클릭 시 크게 보는 창 -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <div class="lightbox-content" onclick="event.stopPropagation()">
+    <div class="lightbox-content" id="lightboxContent" onclick="event.stopPropagation()">
       <button class="close-btn" onclick="closeLightbox()">✕</button>
       <img id="lbImg" src="" alt="" />
       <div class="lightbox-info">
         <div class="card-meta">
-          <span class="card-tag" id="lbTag"></span>
+          <div class="tag-group">
+            <span class="card-tag" id="lbType"></span>
+            <span class="card-tag" id="lbTag"></span>
+            <span class="ai-tag">🤖 AI 창작</span>
+          </div>
           <span class="card-date" id="lbDate"></span>
         </div>
-        <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 4px;"></h2>
+        <h2 class="card-title" id="lbTitle" style="font-size: 1.35rem; margin-top: 6px;"></h2>
         <p class="card-desc" id="lbDesc" style="margin-top: 8px; font-size: 0.98rem;"></p>
 
         <div class="lightbox-actions">
@@ -506,22 +619,39 @@
     </div>
   </div>
 
+  <!-- 최하단 AI 창작 저작권/안내 푸터 -->
+  <footer>
+    <p><strong>🤖 AI 창작 안내:</strong> 본 사이트에 전시된 모든 사진, GIF, 만화 작품은 운영자가 생성형 AI를 활용하여 직접 기획·제작한 창작물입니다.</p>
+    <p>비영리 개인 전시 목적으로 운영되며, 허가 없는 무단 상업적 이용 및 재배포를 금합니다.</p>
+  </footer>
+
   <!-- 우측 하단 맨 위로 가기 버튼 -->
   <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" title="맨 위로">↑</button>
 
   <script>
     // =========================================================
-    // ★ 여기만 수정해서 내 사진을 추가·관리하세요!
+    // ★ 여기만 수정해서 내 작품(사진 / GIF / 만화)을 추가·관리하세요!
+    // type: "사진", "GIF", "만화" 중 하나를 적으시면 자동으로 메뉴가 나뉩니다.
     // =========================================================
     const PHOTOS = [
       {
+        type: "사진",
+        file: "1791721256521.png",
+        title: "메시 호날두 대전",
+        desc: "메호 결전의 풍경",
+        tag: "풍경",
+        date: "2026.12.01"
+      },
+      {
+        type: "사진",
         file: "1797078656311.png",
         title: "도로 위의 질주",
         desc: "고양잇과 동물들이 오토바이를 타고 도시 한복판을 질주하는 모습.",
-        tag: "일러스트",
+        tag: "야경",
         date: "2026.12.05"
       },
       {
+        type: "사진",
         file: "1797082618029.png",
         title: "구름 위의 새벽 산맥",
         desc: "잔설이 남은 바위 능선 아래로 구름바다가 흐르고, 아침 햇살이 겹겹이 쌓인 산봉우리를 황금빛으로 물들이는 고요한 순간입니다.",
@@ -529,6 +659,7 @@
         date: "2026.12.12"
       },
       {
+        type: "사진",
         file: "1797083003185.png",
         title: "안전제일! 고양잇과 건설 현장",
         desc: "사자 현장소장의 지휘 아래 호랑이·표범·치타가 구슬땀을 흘리는 가운데, 나무 상자 위에서 커피 한 잔의 여유를 즐기는 아기 고양이의 반전이 돋보이는 현장입니다.",
@@ -536,20 +667,23 @@
         date: "2026.12.12"
       },
       {
-file: "1797085730006.png",
-title: "퇴근길 네온 포장마차의 야수들",
-desc: "비 내리는 서울 밤거리, 정장 차림의 호랑이·사자·치타가 주황빛 포장마차에 둘러앉아 뜨거운 어묵과 꼬치, 소주 한 잔으로 하루의 피로를 푸는 유쾌한 밤입니다.",
-tag: "야경",
-date: "2026.12.12"
-},
-{
-file: "1797087202607.png",
-title: "초록빛 능선 너머 푸른 바다",
-desc: "짙푸른 숲으로 덮인 산맥과 계곡 사이로 맑은 호수가 반짝이고, 저 멀리 끝없는 수평선이 시원하게 펼쳐지는 어느 맑은 날의 풍경입니다.",
-tag: "풍경",
-date: "2026.12.12"
-},
+        type: "사진",
+        file: "1797085730006.png",
+        title: "퇴근길 네온 포장마차의 야수들",
+        desc: "비 내리는 서울 밤거리, 정장 차림의 호랑이·사자·치타가 주황빛 포장마차에 둘러앉아 뜨거운 어묵과 꼬치, 소주 한 잔으로 하루의 피로를 푸는 유쾌한 밤입니다.",
+        tag: "야경",
+        date: "2026.12.12"
+      },
       {
+        type: "사진",
+        file: "1797087202607.png",
+        title: "초록빛 능선 너머 푸른 바다",
+        desc: "짙푸른 숲으로 덮인 산맥과 계곡 사이로 맑은 호수가 반짝이고, 저 멀리 끝없는 수평선이 시원하게 펼쳐지는 어느 맑은 날의 풍경입니다.",
+        tag: "풍경",
+        date: "2026.12.12"
+      },
+      {
+        type: "사진",
         file: "1797229809756.png",
         title: "반포대교 무지개 분수 아래 치맥 피크닉",
         desc: "화려한 무지개 빛깔로 물든 한강 밤풍경 아래, 편한 후드티 차림으로 은박 돗자리에 둘러앉은 호랑이·치타·아기 고양이가 바삭한 치킨과 시원한 음료로 소소한 행복을 나누는 밤입니다.",
@@ -557,6 +691,7 @@ date: "2026.12.12"
         date: "2026.12.14"
       },
       {
+        type: "사진",
         file: "1797230097635.png",
         title: "단풍 협곡을 가르는 증기기관차",
         desc: "붉고 노란 가을빛으로 물든 깊은 산악 협곡 사이, 웅장한 석조 아치 다리 위를 하얀 수증기를 뿜으며 달리는 클래식 열차와 아침 안개가 어우러진 한 폭의 풍경화입니다.",
@@ -564,6 +699,7 @@ date: "2026.12.12"
         date: "2026.12.14"
       },
       {
+        type: "사진",
         file: "1797230370169.png",
         title: "폭풍우 속 어둠을 가르는 붉은 등대",
         desc: "거센 파도가 절벽을 때리고 먹구름 사이로 번개가 내리치는 폭풍의 밤, 어두운 바다를 향해 강렬한 황금빛 불빛을 비추며 길을 밝히는 등대의 웅장한 순간입니다.",
@@ -571,6 +707,7 @@ date: "2026.12.12"
         date: "2026.12.14"
       },
       {
+        type: "사진",
         file: "1797237456455.png",
         title: "구름바다 위 은하수 간이역",
         desc: "붉게 물드는 노을과 찬란한 은하수가 맞닿은 하늘 위, 포근한 구름바다를 가로지르는 철로 옆 작은 간이역에 별빛 수증기를 내뿜는 증기기관차가 잠시 멈춰 섰습니다.",
@@ -578,6 +715,7 @@ date: "2026.12.12"
         date: "2026.12.14"
       },
       {
+        type: "사진",
         file: "1797237877868.png",
         title: "심야 PC방의 야수 프로게이머들",
         desc: "화려한 RGB 게이밍 기어와 네온 간판 불빛 아래, 헤드셋을 끼고 진지하게 팀플레이에 몰입한 호랑이·치타·검은 표범·아기 고양이와 김이 모락모락 나는 컵라면·에너지 드링크가 어우러진 유쾌한 밤입니다.",
@@ -585,13 +723,14 @@ date: "2026.12.12"
         date: "2026.12.14"
       },
       {
+        type: "사진",
         file: "1797238255552.png",
         title: "눈 내리는 노천 온천의 맹수들",
         desc: "함박눈이 소복이 쌓인 겨울 산속 노천탕, 머리에 하얀 수건을 나란히 얹고 귤 바구니를 띄운 채 나른한 온천욕을 즐기는 호랑이·사자·눈표범의 포근한 휴식 시간입니다.",
         tag: "일러스트",
         date: "2026.12.14"
       },
-          {
+      {
         file: "1797239245264.png",
         title: "오로라가 춤추는 빙하 협곡의 항해",
         desc: "거대한 만년설 절벽과 푸른 유빙이 떠 있는 극지방의 고요한 밤바다 위, 선실의 따뜻한 불빛을 밝힌 탐험선 위로 에메랄드빛과 보랏빛 오로라가 밤하늘을 찬란하게 수놓습니다.",
@@ -605,17 +744,63 @@ date: "2026.12.12"
         tag: "야경",
         date: "2026.12.14"
       },
-
-    
+      // 나중에 GIF나 만화를 올리실 때는 아래처럼 type만 바꿔서 추가하시면 됩니다!
+      // {
+      //   type: "GIF",
+      //   file: "움직이는고양이.gif",
+      //   title: "빗속을 달리는 치타",
+      //   desc: "AI로 제작한 루프 애니메이션 GIF입니다.",
+      //   tag: "동물",
+      //   date: "2026.12.15"
+      // },
+      // {
+      //   type: "만화",
+      //   file: "고양이4컷만화.png",
+      //   title: "야수 건설반의 점심시간 (4컷 만화)",
+      //   desc: "사자 소장과 아기 고양이의 유쾌한 점심 에피소드.",
+      //   tag: "일상툰",
+      //   date: "2026.12.15"
+      // }
     ];
     // =========================================================
 
+    let currentType = "홈";
     let currentTag = "전체";
     let searchQuery = "";
 
+    const TYPE_LABELS = {
+      "홈": "🏠 홈 (전체)",
+      "사진": "🖼️ 사진",
+      "GIF": "🎞️ GIF",
+      "만화": "📖 만화"
+    };
+
+    function renderTypes() {
+      const typeBar = document.getElementById("typeBar");
+      const baseTypes = ["홈", "사진", "GIF", "만화"];
+
+      typeBar.innerHTML = baseTypes.map(type => `
+        <button class="type-btn ${type === currentType ? "active" : ""}" onclick="setType('${type}')">
+          ${TYPE_LABELS[type] || type}
+        </button>
+      `).join("");
+    }
+
+    function setType(type) {
+      currentType = type;
+      currentTag = "전체";
+      renderTypes();
+      renderFilters();
+      renderGallery();
+    }
+
     function renderFilters() {
       const filterBar = document.getElementById("filterBar");
-      const tags = ["전체", ...new Set(PHOTOS.map(p => p.tag))];
+      const targetList = currentType === "홈"
+        ? PHOTOS
+        : PHOTOS.filter(p => (p.type || "사진") === currentType);
+
+      const tags = ["전체", ...new Set(targetList.map(p => p.tag))];
 
       filterBar.innerHTML = tags.map(tag => `
         <button class="filter-btn ${tag === currentTag ? "active" : ""}" onclick="setFilter('${tag}')">
@@ -648,12 +833,15 @@ date: "2026.12.12"
       const emptyMsg = document.getElementById("emptyMsg");
 
       const filtered = PHOTOS.filter(p => {
+        const itemType = p.type || "사진";
+        const matchType = currentType === "홈" || itemType === currentType;
         const matchTag = currentTag === "전체" || p.tag === currentTag;
         const matchQuery = !searchQuery ||
           p.title.toLowerCase().includes(searchQuery) ||
           p.desc.toLowerCase().includes(searchQuery) ||
-          p.tag.toLowerCase().includes(searchQuery);
-        return matchTag && matchQuery;
+          p.tag.toLowerCase().includes(searchQuery) ||
+          itemType.toLowerCase().includes(searchQuery);
+        return matchType && matchTag && matchQuery;
       });
 
       if (filtered.length === 0) {
@@ -663,33 +851,54 @@ date: "2026.12.12"
       }
 
       emptyMsg.style.display = "none";
-      gallery.innerHTML = filtered.map((photo) => `
-        <article class="photo-card" onclick="openLightbox(${PHOTOS.indexOf(photo)})">
-          <img src="${photo.file}" alt="${photo.title}" loading="lazy" />
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="card-tag">${photo.tag}</span>
-              <span class="card-date">${photo.date}</span>
+      gallery.innerHTML = filtered.map((photo) => {
+        const itemType = photo.type || "사진";
+        const typeIcon = itemType === "GIF" ? "🎞️ GIF" : (itemType === "만화" ? "📖 만화" : "🖼️ 사진");
+        return `
+          <article class="photo-card" onclick="openLightbox(${PHOTOS.indexOf(photo)})">
+            <div class="media-wrap">
+              <span class="type-badge">${typeIcon}</span>
+              <img src="${photo.file}" alt="${photo.title}" loading="lazy" />
             </div>
-            <h2 class="card-title">${photo.title}</h2>
-            <p class="card-desc">${photo.desc}</p>
-          </div>
-        </article>
-      `).join("");
+            <div class="card-body">
+              <div class="card-meta">
+                <div class="tag-group">
+                  <span class="card-tag">${photo.tag}</span>
+                  <span class="ai-tag">🤖 AI</span>
+                </div>
+                <span class="card-date">${photo.date}</span>
+              </div>
+              <h2 class="card-title">${photo.title}</h2>
+              <p class="card-desc">${photo.desc}</p>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function openLightbox(idx) {
       const photo = PHOTOS[idx];
       if (!photo) return;
+      const itemType = photo.type || "사진";
+      const contentBox = document.getElementById("lightboxContent");
+
+      if (itemType === "만화") {
+        contentBox.classList.add("comic-mode");
+      } else {
+        contentBox.classList.remove("comic-mode");
+      }
+
       document.getElementById("lbImg").src = photo.file;
+      document.getElementById("lbType").textContent = itemType;
       document.getElementById("lbTag").textContent = photo.tag;
       document.getElementById("lbDate").textContent = photo.date;
       document.getElementById("lbTitle").textContent = photo.title;
       document.getElementById("lbDesc").textContent = photo.desc;
 
+      const ext = photo.file.split(".").pop() || "png";
       const dlBtn = document.getElementById("lbDownload");
       dlBtn.href = photo.file;
-      dlBtn.setAttribute("download", `${photo.title}.png`);
+      dlBtn.setAttribute("download", `${photo.title}.${ext}`);
 
       document.getElementById("lightbox").classList.add("open");
     }
@@ -716,7 +925,6 @@ date: "2026.12.12"
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // 스크롤 시 맨 위로 가기 버튼 표시/숨김
     window.addEventListener("scroll", () => {
       const btn = document.getElementById("scrollTopBtn");
       if (window.scrollY > 260) {
@@ -726,7 +934,6 @@ date: "2026.12.12"
       }
     });
 
-    // ESC 키로 모달 닫기
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeLightbox();
@@ -734,6 +941,7 @@ date: "2026.12.12"
       }
     });
 
+    renderTypes();
     renderFilters();
     renderGallery();
   </script>
